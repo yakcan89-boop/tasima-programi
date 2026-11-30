@@ -2,9 +2,9 @@
   "aciklama": "Taşımalı Eğitim ve Nöbet Programı — güncelleme bilgisi. Program açılışta bu dosyaya bakar.",
   "programlar": {
     "tasima_genel_v1": {
-      "surum": "28.11.2026",
+      "surum": "29.11.2026",
       "html": "https://raw.githubusercontent.com/yakcan89-boop/tasima-programi/main/program.html",
-      "notlar": "Öğrenci koltuk planı çıktısında imzalar düzeltildi: isim üstte, unvan altta (Sürücü / Okul Müdürü-Müdür Vekili). Excel koltuk planında da aynı sıra."
+      "notlar": "Belgeler bölümüne Araç İçi Uygunsuzluk Formu eklendi: boş form ve seçilen şoförlere dolu form (her şoför ayrı sayfa), yazdır ve Word."
     }
   },
   "kabuk": {
