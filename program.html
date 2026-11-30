@@ -269,7 +269,15 @@
     body.printing-driver-pool #printable-driver-pool { display: block !important; }
 
     @page { size: auto; margin: 4mm; }
+    body.printing-uyg #page-belgeler > * { display: none !important; }
+    body.printing-uyg #page-belgeler > #uyg-yazdir { display: block !important; }
+    #uyg-yazdir .uyg-sayfa { page-break-after: always; break-after: page; }
+    #uyg-yazdir .uyg-sayfa:last-child { page-break-after: auto; break-after: auto; }
   }
+  #uyg-yazdir { display: none; }
+  .belge-kagit.uyg-onizleme { max-width: 820px; padding: 24px 26px; }
+  .uyg-form, .uyg-form * { font-family: 'Times New Roman', Times, serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .uyg-form p { text-indent: 0 !important; }
 </style>
 <script>
 /* Masaüstü programında prompt() çalışmaz; aynı işi masaüstünün küçük penceresi yapar */
@@ -332,7 +340,7 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
     <div id="hakkinda-modal" class="no-print" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; align-items:center; justify-content:center;">
       <div style="background:#fff; border-radius:10px; padding:22px 26px; max-width:420px; width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:13.5px; line-height:1.6; color:#1f2937;">
         <div style="font-size:16px; font-weight:bold; color:#1b4958; margin-bottom:6px;">Taşımalı Eğitim ve Nöbet Yönetim Sistemi</div>
-        <div style="font-size:12px; color:#6b7280; margin-bottom:12px;">Sürüm: 28.11.2026</div>
+        <div style="font-size:12px; color:#6b7280; margin-bottom:12px;">Sürüm: 29.11.2026</div>
         <div>Tasarım ve geliştirme: <b>Yunus AKÇAKAYA</b></div>
         <div style="margin-top:8px;">Bu program okullar için ücretsiz hazırlanmıştır.</div>
         <button onclick="document.getElementById('hakkinda-modal').style.display='none'" style="margin-top:16px; background:#1b4958; color:#fff; border:none; border-radius:6px; padding:7px 22px; font-weight:bold; cursor:pointer;">Kapat</button>
@@ -1203,8 +1211,10 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
         <h2 style="margin:0; color:#1b4958;">📁 BELGELER</h2>
         <select id="belge-sec" style="width:auto; font-weight:bold;" onchange="belgeHazirla()">
           <option value="yedek-arac">Yedek Araç Tutanağı</option>
+          <option value="uygunsuzluk">Araç İçi Uygunsuzluk Formu</option>
         </select>
       </div>
+      <div id="belge-tutanak-arac">
       <div class="no-print belge-arac-cubugu" style="background:#eef3f6; border:1px solid #1b4958; border-radius:6px; padding:9px 10px; margin-bottom:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <span style="font-size:12px; font-weight:bold; color:#1b4958;">Güzergahtan doldur:</span>
         <select id="belge-guzergah" style="width:auto; max-width:330px;" onchange="belgeGuzergahDoldur(this.value)"></select>
@@ -1221,7 +1231,33 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
       <div class="no-print" id="belge-uyari" style="display:none; background:#fef3c7; border:1px solid #d97706; color:#7c2d12; border-radius:6px; padding:6px 10px; margin-bottom:10px; font-size:13px;"></div>
       <div class="no-print" style="font-size:12px; color:#475569; margin-bottom:8px;">Sarı kutulara ve metnin her kelimesine tıklayıp yazabilirsiniz (ör. "arızalandığı için" yerine başka sebep, "götürmüştür" yerine "okula getirmiştir"). Boş bırakılan sarı kutular kâğıtta noktalı çizgi olarak çıkar. Tutanak programa kaydedilmez.
         <button class="btn-nav btn-blue" style="width:auto; padding:3px 10px; font-size:11px; margin-left:6px;" onclick="belgeMetniSifirla()">↺ Metni sıfırla</button></div>
+      </div>
+      <div id="belge-uyg-arac" class="no-print" style="display:none;">
+        <div style="background:#eef3f6; border:1px solid #1b4958; border-radius:6px; padding:9px 10px; margin-bottom:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:bold; color:#1b4958;">Boş form:</span>
+          <button class="btn-nav btn-navy" style="width:auto; padding:6px 12px;" onclick="uygYazdir(true)">🖨️ Yazdır</button>
+          <button class="btn-nav btn-teal" style="width:auto; padding:6px 12px;" onclick="uygWord(true)">📝 Word olarak indir</button>
+          <span style="flex:1"></span>
+          <span style="font-size:12px; font-weight:bold; color:#1b4958;">Doldururken İl:</span>
+          <input type="text" id="uyg-il" placeholder="ör. KAHRAMANMARAŞ" style="width:150px;" oninput="uygYerKaydet()">
+          <span style="font-size:12px; font-weight:bold; color:#1b4958;">İlçe:</span>
+          <input type="text" id="uyg-ilce" placeholder="ör. TÜRKOĞLU" style="width:130px;" oninput="uygYerKaydet()">
+        </div>
+        <div style="background:#f8fafc; border:1px solid #94a3b8; border-radius:6px; padding:9px 10px; margin-bottom:12px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+            <b style="font-size:13px; color:#1b4958;">Şoförlere dolu form:</b>
+            <label style="font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="uyg-hepsi" style="width:auto; margin:0;" onchange="uygHepsiniSec(this.checked)"> Hepsini seç</label>
+            <span id="uyg-secili-sayi" style="font-size:12px; color:#475569;"></span>
+            <span style="flex:1"></span>
+            <button class="btn-nav btn-navy" style="width:auto; padding:6px 12px;" onclick="uygYazdir(false)">🖨️ Seçilenleri yazdır</button>
+            <button class="btn-nav btn-teal" style="width:auto; padding:6px 12px;" onclick="uygWord(false)">📝 Seçilenleri Word olarak indir</button>
+          </div>
+          <div id="uyg-liste" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:2px 12px; max-height:210px; overflow:auto; font-size:12px;"></div>
+          <div style="font-size:11px; color:#475569; margin-top:6px;">Seçilen her şoför için ayrı sayfa çıkar: il, ilçe, okul, şoförün adı, plaka ve güzergâh dolu gelir; öğrencinin adı ve tespit tarihi boş kalır (şoför doldurur). İl/ilçe bir kere yazılır, program hatırlar.</div>
+        </div>
+      </div>
       <div id="belge-kagit" class="belge-kagit"></div>
+      <div id="uyg-yazdir"></div>
     </div>
 
     <div id="page-sofor-ara" class="page">
@@ -11679,6 +11715,13 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
   function bugunTR() { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
   function belgeHazirla() {
     const kagit = document.getElementById('belge-kagit'); if (!kagit) return;
+    const tur = (document.getElementById('belge-sec') || {}).value || 'yedek-arac';
+    const uyg = tur === 'uygunsuzluk';
+    const ta = document.getElementById('belge-tutanak-arac'), ua = document.getElementById('belge-uyg-arac');
+    if (ta) ta.style.display = uyg ? 'none' : ''; if (ua) ua.style.display = uyg ? '' : 'none';
+    kagit.classList.toggle('uyg-onizleme', uyg);
+    const bu = document.getElementById('belge-uyari'); if (bu && uyg) bu.style.display = 'none';
+    if (uyg) { uygHazirla(); return; }
     const okul = (document.getElementById('okul-adi') || {}).value || '';
     const mdrYrd = (document.getElementById('mdr-yard') || {}).value || '';
     const y = t => `<span class="belge-yazi" contenteditable="true" spellcheck="false">${t}</span>`;
@@ -11832,6 +11875,184 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
         <tr><td style="${td} font-weight:bold; text-align:left; height:45pt;">İmza</td>${b.imzalar.map(() => `<td style="${td}"></td>`).join('')}</tr>
       </table>`;
     exportHtmlToWord(belgeDosyaAdi('doc'), 'Yedek Araç Tutanağı', html);
+  }
+
+  /* ============================================================
+     ARAÇ İÇİ UYGUNSUZLUK FORMU (Bakanlık formu, metin birebir)
+     Boş form + seçilen şoförlere dolu form (her şoför ayrı sayfa)
+     ============================================================ */
+  const UYG_MADDELER = [
+    ['Okul servis aracına bindikten sonra emniyet kemerini takmamak.', '(Bilgilendirme Kılavuzu 2.4. Madde)'],
+    ['Araç koltuğunda dengesiz ve uygunsuz bir şekilde oturarak emniyet kemerinin kullanılmasını engellemek.', '(Bilgilendirme Kılavuzu 2.6. - 2.8. Maddeler)'],
+    ['Araç hareket halindeyken emniyet kemerini çıkarmak.', '(Bilgilendirme Kılavuzu 2.12. Madde)'],
+    ['Koltukta, arkadaşını rahatsız edecek şekilde oturmak.', '(Bilgilendirme Kılavuzu 2.6. Madde)'],
+    ['Koltuk ayarlarıyla oynamak.', '(Bilgilendirme Kılavuzu 2.6. Madde)'],
+    ['Araç hareket hâlindeyken ayağa kalkmak.', '(Bilgilendirme Kılavuzu 2.8. Madde)'],
+    ['Seyahat anında, araç koridorunda yürümek ve yer değiştirmek.', '(Bilgilendirme Kılavuzu 2.8. Madde)'],
+    ['Koltuklara ve araç içi diğer donanımlara zarar vermek.', '(Bilgilendirme Kılavuzu 2.6.- 2.10. Maddeler)'],
+    ['Araç içerisinde şoförün dikkatini dağıtacak ve arkadaşlarını rahatsız edecek biçimde davranışlarda bulunmak (Yüksek sesle konuşma, tartışma, kavga etme, gürültülü ve hareketli şakalar yapma, itme ve vurma vb.).', '(Bilgilendirme Kılavuzu 2.9. Madde)'],
+    ['Şoföre, rehber personele ve arkadaşlarına yönelik kaba ve incitici sözler söylemek, hakaret etmek, argo veya küfür içeren ifadeler kullanmak.', '(Bilgilendirme Kılavuzu 2.9. Madde)'],
+    ['Araç içerisinde çeşitli cisimleri etrafa fırlatarak arkadaşlarının ve sürüşün güvenliğini tehlikeye düşürmek.', '(Bilgilendirme Kılavuzu 2.10. Madde)'],
+    ['Servis şoförünün veya rehber personelin güvenliğe ilişkin uyarılarını dikkate almamak.', '(Bilgilendirme Kılavuzu 2.12. Madde)'],
+    ['Araç, belirlenen indirme noktasında tamamen durmadan emniyet kemerini çıkarmak.', '(Bilgilendirme Kılavuzu 2.12. Madde)'],
+    ['Araç, indirme notasında tam olarak durup şoför ve rehber personel tarafından araçtan inilebileceği söylenmeden koltuktan kalkmak.', '(Bilgilendirme Kılavuzu 2.12. Madde)'],
+    ['Aracın otomatik kapısı tam açılmadan araçtan inmeye çalışmak.', '(Bilgilendirme Kılavuzu 2.3.-2.14. Maddeler)'],
+    ['Araçtan inerken dikkatsiz davranmak, acele etmek, iniş sırasına uymamak veya arkadaşlarını itip çekmek gibi hareket ve davranışlarda bulunmak.', '(Bilgilendirme Kılavuzu 2.14. Madde)'],
+    ['Diğer araç içi uygunsuzluk davranışları.', '']
+  ];
+  const UYG_YER_ANAHTARI = () => 'tasima_uyg_yer__' + (AKTIF_OKUL || 'ana');
+  function uygEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function uygBuyuk(t) { return String(t || '').trim().toLocaleUpperCase('tr-TR'); }
+  function uygYerKaydet() {
+    try { localStorage.setItem(UYG_YER_ANAHTARI(), JSON.stringify({ il: document.getElementById('uyg-il').value, ilce: document.getElementById('uyg-ilce').value })); } catch (e) {}
+  }
+  function uygYerOku() { try { return JSON.parse(localStorage.getItem(UYG_YER_ANAHTARI()) || '{}') || {}; } catch (e) { return {}; } }
+  // tek sayfalık form; d boşsa formun boş hâli (orijinaldeki gibi noktalı)
+  function uygFormHtml(d) {
+    d = d || {};
+    const B = 'border:1px solid #000;', F = "font-family:'Times New Roman',Times,serif; color:#000;";
+    const il = uygBuyuk(d.il), ilce = uygBuyuk(d.ilce); let okul = uygBuyuk(d.okul);
+    if (okul && !/OKULU$/.test(okul)) okul += ' OKULU';
+    const ust = (il ? uygEsc(il) + ' İLİ ' : '...…….………..………İLİ') + (ilce ? uygEsc(ilce) + ' İLÇESİ ' : '…………………………….İLÇESİ ') + (okul ? uygEsc(okul) : '……….……………………………………...OKULU');
+    const bilgi = [['ÖĞRENCİ/KURSİYERİN ADI SOYADI', ''], ['ŞOFÖRÜN ADI SOYADI', d.sofor], ['ARACIN PLAKASI', d.plaka], ['ARACIN GÜZERGÂHI', d.guzergah], ['TESPİT TARİHİ ve SAATİ', '']];
+    const kutu = `<span style="font-family:'MS Gothic','Segoe UI Symbol','DejaVu Sans',sans-serif; font-size:13pt;">☐</span>`;
+    const p0 = 'margin:0; line-height:1.15;';
+    return `<div class="uyg-form" style="${F} width:100%;">
+<table style="width:100%; border-collapse:collapse; ${F}">
+<tr><td style="${B} background:#D9D9D9; padding:3pt 5pt;">
+<p style="${p0} font-size:10pt; font-weight:bold;">${ust}</p>
+<p style="${p0} font-size:10pt; font-weight:bold; text-align:center; margin-top:3pt;">ÖĞRENCİ TAŞIMA UYGULAMASI KAPSAMINDA ÖĞRENCİ/KURSİYERLERLE İLGİLİ DÜZENLENEN</p>
+<p style="${p0} font-size:10pt; font-weight:bold; text-align:center; margin-top:3pt;">ARAÇ İÇİ UYGUNSUZLUK FORMU</p>
+</td></tr></table>
+<table style="width:100%; border-collapse:collapse; ${F}">
+${bilgi.map(([e, v]) => `<tr style="height:14pt;"><td style="${B} width:37%; padding:1pt 4pt; font-size:10pt; font-weight:bold;">${e}</td><td style="${B} padding:1pt 4pt; font-size:10pt;">${uygEsc(v || '')}</td></tr>`).join('')}
+</table>
+<p style="margin:0; font-size:5pt;">&nbsp;</p>
+<table style="width:100%; border-collapse:collapse; ${F}">
+<tr style="height:13pt;"><td style="${B} width:62.8%; background:#D9D9D9; padding:1pt 4pt; font-size:9pt; font-weight:bold; text-align:center;">ARAÇ İÇİ UYGUNSUZLUK DAVRANIŞLARI İLE İLGİLİ TESPİTLER</td><td style="${B} width:5.1%; background:#D9D9D9;"></td><td style="${B} width:32.1%; background:#D9D9D9; padding:1pt 4pt; font-size:9pt; font-weight:bold; text-align:center;">AÇIKLAMALAR</td></tr>
+${UYG_MADDELER.map(([m, k], i) => { const zemin = i % 2 ? 'background:#D9D9D9;' : 'background:#FFFFFF;'; const son = i === UYG_MADDELER.length - 1;
+  return `<tr style="height:${son ? 40 : 23}pt;"><td style="${B} ${zemin} padding:1pt 4pt; font-size:9pt; text-align:justify; vertical-align:middle;">${uygEsc(m)}${k ? ' <b>' + uygEsc(k) + '</b>' : ''}</td><td style="${B} ${zemin} text-align:center; vertical-align:middle;">${kutu}</td><td style="${B} ${zemin}"></td></tr>`; }).join('')}
+</table>
+<p style="${p0} font-size:10pt; font-weight:bold; font-style:italic; text-align:center; margin-top:8pt; margin-bottom:3pt;">TESPİTLE İLGİLİ OKUL/KURUM MÜDÜRLÜĞÜNCE YAPILAN İŞLEM:</p>
+<table style="width:100%; border-collapse:collapse;"><tr style="height:50pt;"><td style="${B}">&nbsp;</td></tr></table>
+<p style="${p0} font-size:8pt; font-style:italic; text-align:justify; margin-top:3pt;">Öğrenci/kursiyerlerle ilgili tespit edilen araç içi uygunsuzluk davranışı şoför tarafından ilgili bölüme işaretlenir; yapılan tespitin tarihi/saati, somut gelişimi, varsa güvenlik uyarısı ve alınan önlem “Açıklamalar” sütununa yazılır. Formda belirtilen maddeler dışında başka bir durum ortaya çıkması durumunda çizelgenin son satırında yer alan <b>“Diğer araç içi uygunsuzluk davranışları”</b> bölümü kullanılır. Bu form, taşıma merkezi oku/kurum müdürlüğünün değerlendirmesine esas bildirim niteliğindedir.</p>
+<table style="width:100%; border-collapse:collapse; margin-top:10pt; ${F}">
+<tr><td style="width:46%;"></td><td style="font-size:9pt; padding-bottom:12pt;">..……./.……./20……</td></tr>
+<tr><td style="font-size:9pt; padding-left:28pt; vertical-align:top;">Şoför Adı Soyadı:${d.sofor ? ' ' + uygEsc(d.sofor) : ''}<br>İmza: .........................</td><td style="font-size:9pt; vertical-align:top;">Okul Müdürü Adı Soyadı (Formu Teslim Alan):<br>İmza: ......................</td></tr>
+</table>
+</div>`;
+  }
+  function uygRotaListesi() {
+    return (routes || []).map((r, i) => ({ r, i })).filter(x => x.r && String(x.r.driver || '').trim());
+  }
+  function uygGuzergahYazisi(r) {
+    const no = String(r.no || '').replace(/\s*nolu.*$/i, '').trim();
+    const ad = String(r.name || '').trim();
+    return no && ad ? `${no} – ${ad}` : (ad || no);
+  }
+  function uygListeHazirla() {
+    const kap = document.getElementById('uyg-liste'); if (!kap) return;
+    const onceki = new Set([...kap.querySelectorAll('input:checked')].map(x => x.value));
+    const liste = uygRotaListesi();
+    kap.innerHTML = liste.length ? liste.map(({ r, i }) => `<label style="display:flex; align-items:center; gap:5px; cursor:pointer; padding:2px 0;"><input type="checkbox" value="${i}" style="width:auto; margin:0;" ${onceki.has(String(i)) ? 'checked' : ''} onchange="uygSayiGuncelle()"><span>${uygEsc(String(r.no || '').replace(/\s*nolu.*$/i, ''))}${r.no ? ' – ' : ''}<b>${uygEsc(formatNameCase(r.driver))}</b>${r.plate ? ' <span style="color:#475569;">(' + uygEsc(r.plate) + ')</span>' : ''}</span></label>`).join('')
+      : '<div style="color:#b91c1c;">Şoförü yazılı güzergah yok. Önce Servis Bilgileri sayfasından şoförleri girin.</div>';
+    uygSayiGuncelle();
+  }
+  function uygSecilenler() { return [...document.querySelectorAll('#uyg-liste input:checked')].map(x => (routes || [])[+x.value]).filter(Boolean); }
+  function uygSayiGuncelle() {
+    const tum = document.querySelectorAll('#uyg-liste input').length, sec = uygSecilenler().length;
+    const h = document.getElementById('uyg-hepsi'); if (h) { h.checked = tum > 0 && sec === tum; h.indeterminate = sec > 0 && sec < tum; }
+    const s = document.getElementById('uyg-secili-sayi'); if (s) s.textContent = sec ? `(${sec} şoför seçili)` : '';
+  }
+  function uygHepsiniSec(acik) { document.querySelectorAll('#uyg-liste input').forEach(x => x.checked = acik); uygSayiGuncelle(); }
+  function uygVeri(r) {
+    return { il: (document.getElementById('uyg-il') || {}).value || '', ilce: (document.getElementById('uyg-ilce') || {}).value || '',
+      okul: (document.getElementById('okul-adi') || {}).value || '', sofor: formatNameCase(r.driver || ''), plaka: String(r.plate || '').trim(), guzergah: uygGuzergahYazisi(r) };
+  }
+  function uygFormlar(bos) {
+    if (bos) return [uygFormHtml(null)];
+    const sec = uygSecilenler();
+    if (!sec.length) { alert('Önce listeden en az bir şoför seçin (ya da "Hepsini seç").'); return null; }
+    return sec.map(r => uygFormHtml(uygVeri(r)));
+  }
+  function uygYazdir(bos) {
+    const formlar = uygFormlar(bos); if (!formlar) return;
+    const alan = document.getElementById('uyg-yazdir');
+    alan.innerHTML = formlar.map(f => `<div class="uyg-sayfa">${f}</div>`).join('');
+    const yon = document.createElement('style'); yon.id = 'uyg-yazdir-yon';
+    yon.textContent = '@media print{@page{size:A4 portrait;margin:7mm 8mm 5mm 8mm}}';
+    document.head.appendChild(yon);
+    document.body.classList.add('printing-uyg');
+    try { window.print(); }
+    finally { document.body.classList.remove('printing-uyg'); yon.remove(); alan.innerHTML = ''; }
+  }
+  // gerçek .docx (Word'de tek sayfa, tablolar sabit genişlik); her şoför ayrı sayfa
+  function uygDocxXml(d, ilkMi) {
+    d = d || {};
+    const x = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const r = (t, o = {}) => `<w:r><w:rPr>${o.kutu ? '<w:rFonts w:ascii="MS Gothic" w:hAnsi="MS Gothic" w:eastAsia="MS Gothic" w:cs="Segoe UI Symbol"/>' : ''}${o.b ? '<w:b/><w:bCs/>' : ''}${o.i ? '<w:i/><w:iCs/>' : ''}<w:sz w:val="${o.sz || 18}"/><w:szCs w:val="${o.sz || 18}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+    const p = (ic, o = {}) => `<w:p><w:pPr>${o.pb ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${o.once || 0}" w:after="${o.sonra || 0}" ${o.satir ? `w:line="${o.satir}" w:lineRule="exact"` : 'w:line="240" w:lineRule="auto"'}/>${o.girinti ? `<w:ind w:left="${o.girinti}"/>` : ''}${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}</w:pPr>${ic}</w:p>`;
+    const ince = (o = {}) => p('', { satir: 40, pb: o.pb });
+    const tc = (w, ic, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.dolgu ? '<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>' : ''}<w:vAlign w:val="${o.va || 'center'}"/></w:tcPr>${ic}</w:tc>`;
+    const tr = (h, ic) => `<w:tr><w:trPr><w:cantSplit/>${h ? `<w:trHeight w:val="${h}" w:hRule="atLeast"/>` : ''}</w:trPr>${ic}</w:tr>`;
+    const kenar = k => k ? '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>'
+      : '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(y => `<w:${y} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('') + '</w:tblBorders>';
+    const tbl = (grid, ic, kenarsiz) => `<w:tbl><w:tblPr><w:tblW w:w="${grid.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:jc w:val="center"/>${kenar(kenarsiz)}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(g => `<w:gridCol w:w="${g}"/>`).join('')}</w:tblGrid>${ic}</w:tbl>`;
+    const W = 10998;
+    const il = uygBuyuk(d.il), ilce = uygBuyuk(d.ilce); let okul = uygBuyuk(d.okul);
+    if (okul && !/OKULU$/.test(okul)) okul += ' OKULU';
+    const ust = (il ? il + ' İLİ ' : '...…….………..………İLİ') + (ilce ? ilce + ' İLÇESİ ' : '…………………………….İLÇESİ ') + (okul || '……….……………………………………...OKULU');
+    let o = ince({ pb: !ilkMi });
+    o += tbl([W], tr(678, tc(W, p(r(ust, { b: true, sz: 20 }), { once: 40 }) + p(r('ÖĞRENCİ TAŞIMA UYGULAMASI KAPSAMINDA ÖĞRENCİ/KURSİYERLERLE İLGİLİ DÜZENLENEN', { b: true, sz: 20 }), { jc: 'center', once: 60 }) + p(r('ARAÇ İÇİ UYGUNSUZLUK FORMU', { b: true, sz: 20 }), { jc: 'center', once: 60, sonra: 40 }), { dolgu: true })));
+    o += ince();
+    const G2 = [4070, W - 4070];
+    o += tbl(G2, [['ÖĞRENCİ/KURSİYERİN ADI SOYADI', ''], ['ŞOFÖRÜN ADI SOYADI', d.sofor], ['ARACIN PLAKASI', d.plaka], ['ARACIN GÜZERGÂHI', d.guzergah], ['TESPİT TARİHİ ve SAATİ', '']]
+      .map(([e, v]) => tr(300, tc(G2[0], p(r(e, { b: true, sz: 20 }))) + tc(G2[1], p(v ? r(v, { sz: 20 }) : '')))).join(''));
+    o += p('', { satir: 100 });
+    const G3 = [6946, 567, W - 6946 - 567];
+    let sat = tr(261, tc(G3[0], p(r('ARAÇ İÇİ UYGUNSUZLUK DAVRANIŞLARI İLE İLGİLİ TESPİTLER', { b: true }), { jc: 'center' }), { dolgu: true }) + tc(G3[1], p(''), { dolgu: true }) + tc(G3[2], p(r('AÇIKLAMALAR', { b: true }), { jc: 'center' }), { dolgu: true }));
+    UYG_MADDELER.forEach(([m, k], i) => {
+      const dl = { dolgu: i % 2 === 1 }, son = i === UYG_MADDELER.length - 1;
+      sat += tr(son ? 900 : 520, tc(G3[0], p(r(m) + (k ? r(' ') + r(k, { b: true }) : ''), { jc: 'both' }), dl) + tc(G3[1], p(r('☐', { kutu: true, sz: 26 }), { jc: 'center' }), dl) + tc(G3[2], p(''), dl));
+    });
+    o += tbl(G3, sat);
+    o += p(r('TESPİTLE İLGİLİ OKUL/KURUM MÜDÜRLÜĞÜNCE YAPILAN İŞLEM:', { b: true, i: true, sz: 20 }), { jc: 'center', once: 140, sonra: 60 });
+    o += tbl([W], tr(1200, tc(W, p(''))));
+    o += p(r('Öğrenci/kursiyerlerle ilgili tespit edilen araç içi uygunsuzluk davranışı şoför tarafından ilgili bölüme işaretlenir; yapılan tespitin tarihi/saati, somut gelişimi, varsa güvenlik uyarısı ve alınan önlem “Açıklamalar” sütununa yazılır. Formda belirtilen maddeler dışında başka bir durum ortaya çıkması durumunda çizelgenin son satırında yer alan ', { i: true, sz: 16 }) + r('“Diğer araç içi uygunsuzluk davranışları”', { b: true, i: true, sz: 16 }) + r(' bölümü kullanılır. Bu form, taşıma merkezi oku/kurum müdürlüğünün değerlendirmesine esas bildirim niteliğindedir.', { i: true, sz: 16 }), { jc: 'both', once: 60 });
+    const G4 = [5060, W - 5060];
+    o += p('', { satir: 160 });
+    o += tbl(G4, tr(0, tc(G4[0], p('')) + tc(G4[1], p(r('..……./.……./20……'), { sonra: 220 }))) + tr(0, tc(G4[0], p(r('Şoför Adı Soyadı:' + (d.sofor ? ' ' + d.sofor : '')), { girinti: 500 }) + p(r('İmza: .........................'), { girinti: 500 }), { va: 'top' }) + tc(G4[1], p(r('Okul Müdürü Adı Soyadı (Formu Teslim Alan):')) + p(r('İmza: ......................')), { va: 'top' })), true);
+    return o;
+  }
+  function uygWord(bos) {
+    let veriler;
+    if (bos) veriler = [null];
+    else { const sec = uygSecilenler(); if (!sec.length) { alert('Önce listeden en az bir şoför seçin (ya da "Hepsini seç").'); return; } veriler = sec.map(uygVeri); }
+    const govde = veriler.map((d, i) => uygDocxXml(d, i === 0)).join('');
+    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const belge = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${govde}<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838" w:code="9"/><w:pgMar w:top="420" w:right="454" w:bottom="284" w:left="454" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const stil = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="tr-TR" w:eastAsia="tr-TR" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+    const dosyalar = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['word/document.xml', belge], ['word/styles.xml', stil]
+    ];
+    const blob = zipBlobYap(dosyalar, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = bos ? 'Arac_Ici_Uygunsuzluk_Formu_Bos.docx' : `Arac_Ici_Uygunsuzluk_Formu_${veriler.length}_sofor.docx`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  function uygHazirla() {
+    const yer = uygYerOku();
+    const il = document.getElementById('uyg-il'), ilce = document.getElementById('uyg-ilce');
+    if (il) il.value = yer.il || ''; if (ilce) ilce.value = yer.ilce || '';
+    uygListeHazirla();
+    const kagit = document.getElementById('belge-kagit');
+    kagit.innerHTML = uygFormHtml(null);
   }
   window.belgeHazirla = belgeHazirla;
 
