@@ -347,7 +347,7 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
     <div id="hakkinda-modal" class="no-print" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; align-items:center; justify-content:center;">
       <div style="background:#fff; border-radius:10px; padding:22px 26px; max-width:420px; width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:13.5px; line-height:1.6; color:#1f2937;">
         <div style="font-size:16px; font-weight:bold; color:#1b4958; margin-bottom:6px;">Taşımalı Eğitim ve Nöbet Yönetim Sistemi</div>
-        <div style="font-size:12px; color:#6b7280; margin-bottom:12px;">Sürüm: 31.12.2026</div>
+        <div style="font-size:12px; color:#6b7280; margin-bottom:12px;">Sürüm: 01.01.2027</div>
         <div>Tasarım ve geliştirme: <b>Yunus AKÇAKAYA</b></div>
         <div style="margin-top:8px;">Bu program okullar için ücretsiz hazırlanmıştır.</div>
         <button onclick="document.getElementById('hakkinda-modal').style.display='none'" style="margin-top:16px; background:#1b4958; color:#fff; border:none; border-radius:6px; padding:7px 22px; font-weight:bold; cursor:pointer;">Kapat</button>
@@ -11702,19 +11702,38 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
     finally { document.body.classList.remove('printing-batch-puantaj'); yon.remove(); }
   }
   // yatay A4 (kenar 0,4 inç'e kadar) yazılabilir alan ≈ 1050 × 717 px; payla 1040 × 690
+  // Her puantaj sayfası yatay A4'ü (kenar 7 mm) boydan boya ve enlemesine doldurur:
+  // sığmıyorsa küçültülür, boş yer kalıyorsa sayfa genişletilir ve tablo satırları aşağıya kadar uzatılır.
   function puantajSayfalariniSigdir(container) {
-    const GEN = 1040, YUK = 680;
+    const GEN = 1060, YUK = 728;
     const olc = document.createElement('div');
-    olc.setAttribute('style', `position:absolute; left:-30000px; top:0; visibility:hidden; pointer-events:none; background:#fff; width:${GEN}px;`);
+    olc.setAttribute('style', 'position:absolute; left:-30000px; top:0; visibility:hidden; pointer-events:none; background:#fff;');
     document.body.appendChild(olc);
+    const tabloyuUzat = (k, hedefH) => {
+      const t = k.querySelector('.puantaj-table'); if (!t) return;
+      t.style.height = '';
+      const fark = hedefH - k.offsetHeight;
+      if (fark > 2) t.style.height = (t.offsetHeight + fark) + 'px';
+    };
     container.querySelectorAll('.sheet-wrapper').forEach(w => {
-      w.style.zoom = ''; w.style.width = '';
+      w.style.zoom = ''; w.style.width = ''; w.style.height = ''; w.style.boxSizing = 'border-box';
+      const t0 = w.querySelector('.puantaj-table'); if (t0) t0.style.height = '';
       olc.innerHTML = w.outerHTML;
       const k = olc.firstElementChild;
-      const h = k.scrollHeight, wd = Math.max(k.scrollWidth, GEN);
-      const z = Math.min(1, YUK / h, GEN / wd);
-      w.style.width = GEN + 'px';
-      if (z < 0.999) w.style.zoom = z.toFixed(3);
+      k.style.width = GEN + 'px';
+      const wd = Math.max(k.scrollWidth, k.offsetWidth, GEN);
+      k.style.width = wd + 'px';
+      const h = k.offsetHeight;
+      let z = Math.min(1, GEN / wd, YUK / h);
+      // hedef alan (yakınlaştırmadan önceki px): sayfanın tamamı
+      let hedefW = Math.floor(GEN / z), hedefH = Math.floor(YUK / z);
+      k.style.width = hedefW + 'px';
+      if (k.offsetHeight > hedefH) { z = z * hedefH / k.offsetHeight; hedefW = Math.floor(GEN / z); hedefH = Math.floor(YUK / z); k.style.width = hedefW + 'px'; }
+      tabloyuUzat(k, hedefH);
+      const t = k.querySelector('.puantaj-table');
+      w.style.width = hedefW + 'px';
+      if (t && t.style.height) { const tw = w.querySelector('.puantaj-table'); if (tw) tw.style.height = t.style.height; }
+      if (z < 0.999) w.style.zoom = z.toFixed(4);
     });
     olc.remove();
   }
