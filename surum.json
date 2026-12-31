@@ -2,9 +2,9 @@
   "aciklama": "Taşımalı Eğitim ve Nöbet Programı — güncelleme bilgisi. Program açılışta bu dosyaya bakar.",
   "programlar": {
     "tasima_genel_v1": {
-      "surum": "31.12.2026",
+      "surum": "01.01.2027",
       "html": "https://raw.githubusercontent.com/yakcan89-boop/tasima-programi/main/program.html",
-      "notlar": "Servis Denetim Formu: yazdırma A4 sayfayı boydan boya dolduruyor; Excel ve Word çıktıları yazdırılan formun aynısı (her güzergah ayrı sayfa)."
+      "notlar": "Aylık puantaj yazdırma ve Word çıktısı yatay A4 sayfayı boydan boya dolduruyor."
     }
   },
   "kabuk": {
