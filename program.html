@@ -155,6 +155,9 @@
   .inspection-grid-table th { background: #f2f2f2; font-weight: bold; text-align: center; }
   .inspection-footer-notes { font-size: 8px; line-height: 1.3; margin-top: 5px; font-style: italic; }
   .inspection-sign-block { display: flex; justify-content: space-around; padding: 8px 20px 0 20px; font-size: 10.5px; font-weight: bold; text-align: center; }
+  .inspection-wrapper.den-tam { box-sizing: border-box; display: flex; flex-direction: column; }
+  .inspection-wrapper.den-tam .inspection-grid-table { flex: 1 1 auto; }
+  .inspection-wrapper.den-tam .inspection-sign-block { padding-bottom: 6px; }
 
   .batch-page-break { page-break-after: always; break-after: page; margin-bottom: 25px; }
 
@@ -256,6 +259,10 @@
     body.printing-batch-daily #printable-batch-daily-sheets { display: block !important; }
     body.printing-inspection #printable-inspection-sheet { display: block !important; }
     body.printing-batch-inspection #printable-batch-inspection-sheets { display: block !important; }
+    body.printing-inspection #printable-inspection-sheet .inspection-wrapper,
+    body.printing-batch-inspection #printable-batch-inspection-sheets .inspection-wrapper { max-width: none; width: 100%; height: 281mm; box-sizing: border-box; display: flex; flex-direction: column; margin: 0; }
+    body.printing-inspection .inspection-grid-table, body.printing-batch-inspection .inspection-grid-table { flex: 1 1 auto; }
+    body.printing-batch-inspection #printable-batch-inspection-sheets .batch-page-break { margin-bottom: 0 !important; }
     body.printing-batch-puantaj #printable-batch-puantaj { display: block !important; }
     body.printing-ozel-egitim #printable-ozel-egitim { display: block !important; }
     body.printing-batch-student-lists #printable-batch-student-lists { display: block !important; }
@@ -340,7 +347,7 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
     <div id="hakkinda-modal" class="no-print" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; align-items:center; justify-content:center;">
       <div style="background:#fff; border-radius:10px; padding:22px 26px; max-width:420px; width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.3); font-size:13.5px; line-height:1.6; color:#1f2937;">
         <div style="font-size:16px; font-weight:bold; color:#1b4958; margin-bottom:6px;">Taşımalı Eğitim ve Nöbet Yönetim Sistemi</div>
-        <div style="font-size:12px; color:#6b7280; margin-bottom:12px;">Sürüm: 29.12.2026</div>
+        <div style="font-size:12px; color:#6b7280; margin-bottom:12px;">Sürüm: 31.12.2026</div>
         <div>Tasarım ve geliştirme: <b>Yunus AKÇAKAYA</b></div>
         <div style="margin-top:8px;">Bu program okullar için ücretsiz hazırlanmıştır.</div>
         <button onclick="document.getElementById('hakkinda-modal').style.display='none'" style="margin-top:16px; background:#1b4958; color:#fff; border:none; border-radius:6px; padding:7px 22px; font-weight:bold; cursor:pointer;">Kapat</button>
@@ -10595,6 +10602,11 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
     renderDenetimTekFormBilgi();
   }
 
+  function denetimSayfaYonu() {
+    const y = document.createElement('style'); y.id = 'denetim-yazdir-yon';
+    y.textContent = '@media print{@page{size:A4 portrait;margin:7mm 5mm}}';
+    document.head.appendChild(y); return y;
+  }
   function printSingleInspection() {
     const sel = document.getElementById('inspection-route-select');
     const rId = parseInt(sel ? sel.value : 1) || 1;
@@ -10602,9 +10614,9 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
     const dateVal = document.getElementById('inspection-date-input').value || "01.09.2026";
     const printContainer = document.getElementById('printable-inspection-sheet');
     if (printContainer) printContainer.innerHTML = buildInspectionFormHtml(route, dateVal, false);
+    const yon = denetimSayfaYonu();
     document.body.classList.add('printing-inspection');
-    window.print();
-    document.body.classList.remove('printing-inspection');
+    try { window.print(); } finally { document.body.classList.remove('printing-inspection'); yon.remove(); }
   }
 
   function printBatchInspections() {
@@ -10616,9 +10628,9 @@ document.addEventListener('mousedown', e => { const t = e.target; if (t && /^(IN
       const isLast = (idx === liste.length - 1);
       batchContainer.innerHTML += `<div class="${!isLast ? 'batch-page-break' : ''}">${buildInspectionFormHtml(route, dateVal, false)}</div>`;
     });
+    const yon = denetimSayfaYonu();
     document.body.classList.add('printing-batch-inspection');
-    window.print();
-    document.body.classList.remove('printing-batch-inspection');
+    try { window.print(); } finally { document.body.classList.remove('printing-batch-inspection'); yon.remove(); }
   }
 
   function printAllDailySheetsBatch() {
@@ -15198,7 +15210,7 @@ window.TYP={ sekme, typDocx, kisiKaydet, kisiDuzenle, kisiSil, kisiVazgec, kisiT
         if (cs.display === 'none' || e.classList.contains('no-print')) return;
         const r = e.getBoundingClientRect();
         if (e.tagName === 'TABLE') { bloklar.push(tabloModeli(e, x0, y0)); return; }
-        if (e.classList.contains('sheet-footer-compact')) {
+        if (e.classList.contains('sheet-footer-compact') || e.classList.contains('inspection-sign-block')) {
           const sut = [...e.children].filter(c => getComputedStyle(c).display !== 'none').map(c => {
             const q = c.getBoundingClientRect();
             return { x1: q.left - x0, x2: q.right - x0, p: parcalar(c) };
@@ -15396,7 +15408,8 @@ window.TYP={ sekme, typDocx, kisiKaydet, kisiDuzenle, kisiSil, kisiVazgec, kisiT
         const ara = b.ust - y;
         if (ara > 0.5 || ilk || b.tur === 'tablo') govde.push(bosluk(Math.max(20, Y(Math.max(0, ara))), sonraki()));
         if (b.tur === 'yazi') {
-          govde.push(`<w:p><w:pPr>${sonraki()}<w:spacing w:before="0" w:after="0" w:line="${Math.max(20, Y(b.alt - b.ust))}" w:lineRule="exact"/><w:jc w:val="${b.h}"/></w:pPr>${b.p.map(x => run(x, s)).join('')}</w:p>`);
+          const satirSay = 1 + b.p.filter(x => x.br).length;
+          govde.push(`<w:p><w:pPr>${sonraki()}<w:spacing w:before="0" w:after="0" w:line="${Math.max(20, Math.floor(Y(b.alt - b.ust) / satirSay))}" w:lineRule="exact"/><w:jc w:val="${b.h}"/></w:pPr>${b.p.map(x => run(x, s)).join('')}</w:p>`);
         } else if (b.tur === 'tablo') {
           const gx = b.xs.map(X), gen = gx[gx.length - 1] - gx[0];
           const grid = gx.slice(1).map((v, i) => Math.max(15, v - gx[i]));
@@ -15517,6 +15530,45 @@ window.TYP={ sekme, typDocx, kisiKaydet, kisiDuzenle, kisiSil, kisiVazgec, kisiT
 
   window.printAllDailySheetsBatch = function () { gtYazdir('hepsi'); };
   window.exportPuantajWord = puantajWordBirebir;
+
+  /* ---------- servis denetim formu: yazdırmadaki formla aynı Excel / Word ---------- */
+  function denetimModeller(hepsi) {
+    const dateVal = (document.getElementById('inspection-date-input') || {}).value || '01.09.2026';
+    let rotalar;
+    if (hepsi) rotalar = denetimFormRotalari();
+    else {
+      const sel = document.getElementById('inspection-route-select');
+      const rId = parseInt(sel ? sel.value : 1) || 1;
+      const r = routes.find(x => x.id === rId) || routes[0];
+      rotalar = r ? [denetimAnaRota(r)] : [];
+    }
+    if (!rotalar.length) { alert('Güzergah bulunamadı.'); return null; }
+    // A4 dikey (210x297, kenar 7/5 mm) oranında ölç: form sayfayı boydan boya doldursun
+    const GEN = 800, YUK = Math.round(GEN * 283 / 200);
+    const olc = olcumAlani(GEN);
+    olc.innerHTML = rotalar.map(r => buildInspectionFormHtml(r, dateVal, false)).join('');
+    const sf = [...olc.querySelectorAll('.inspection-wrapper')].map((w, i) => {
+      w.classList.add('den-tam'); w.style.maxWidth = 'none'; w.style.width = GEN + 'px'; w.style.height = YUK + 'px'; w.style.margin = '0';
+      return { ad: `${rotalar[i].no || ''} Nolu`, model: sayfaModeli(w) };
+    });
+    olc.innerHTML = '';
+    return { sf, rotalar };
+  }
+  function denetimDosyaAdi(m, hepsi, uzanti) {
+    return hepsi ? `Denetim_Formlari_Tum_Guzergahlar.${uzanti}` : `Denetim_Formu_${String(m.rotalar[0].no || '').replace(/[\\/:*?"<>|]/g, ' ').trim()}.${uzanti}`;
+  }
+  async function denetimExcelBirebir(hepsi) {
+    try { const m = denetimModeller(hepsi); if (!m) return; indir(await xlsxYap(m.sf, { kenarMm: 5, dikey: true }), denetimDosyaAdi(m, hepsi, 'xlsx')); }
+    catch (e) { alert('Excel hazırlanamadı: ' + e.message); }
+  }
+  async function denetimWordBirebir(hepsi) {
+    try { const m = denetimModeller(hepsi); if (!m) return; indir(await docxYap(m.sf, { kenarMm: 6, dikey: true }), denetimDosyaAdi(m, hepsi, 'docx')); }
+    catch (e) { alert('Word hazırlanamadı: ' + e.message); }
+  }
+  window.exportInspectionExcel = () => denetimExcelBirebir(false);
+  window.exportAllInspectionsExcel = () => denetimExcelBirebir(true);
+  window.exportInspectionWord = () => denetimWordBirebir(false);
+  window.exportAllInspectionsWord = () => denetimWordBirebir(true);
   window.gunlukTakipYazdir = gtYazdir;
   window.gunlukTakipExcel = gtExcel;
   window.gunlukTakipWord = gtWord;
